@@ -1,0 +1,295 @@
+/* ===== cores (medidas da referência) ===== */
+:root {
+  --verde: #76da3a;         /* símbolos */
+  --verde-resultado: #9cd260; /* resultado */
+  --verde-igual: #2b840c;   /* botão = */
+  --botao: #171717;
+  --linha: #212121;
+}
+
+/* ===== base ===== */
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #000;
+  color: #fff;
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  user-select: none;
+  overflow-x: hidden;
+}
+
+/* ===== visor ===== */
+#screen {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  height: 190px;
+  padding: 12px 16px 46px;
+  background: black;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+#output {
+  display: block;
+  width: 100%;
+  text-align: right;
+  font-size: clamp(28px, 9vw, 50px);
+  font-weight: 700;
+  line-height: 1.15;
+  word-break: break-all;
+  color: #fff;
+  max-height: 100%;
+  overflow: hidden;
+}
+
+.simbolo {
+  color: var(--verde);
+}
+
+/* parênteses ficam na cor do texto; só o par que envolve o cursor fica verde */
+.paren {
+  color: #fff;
+}
+
+.paren.par-ativa {
+  color: var(--verde);
+}
+
+.ch {
+  display: inline-block;
+  cursor: text;
+}
+
+.ch.sep {
+  cursor: text;
+}
+
+.numero {
+  color: #fff;
+}
+
+/* depois do "=" o cálculo vira resultado: verde claro */
+#output.final .numero {
+  color: var(--verde-resultado);
+}
+
+#result {
+  display: block;
+  width: 100%;
+  min-height: 28px;
+  text-align: right;
+  font-size: clamp(16px, 5vw, 26px);
+  font-weight: 700;
+  color: #7a7a7a;
+  word-break: break-all;
+}
+
+#result:empty::before {
+  content: "";
+}
+
+.cursor {
+  display: inline-block;
+  width: 2px;
+  height: .95em;
+  background: var(--verde);
+  margin-left: 3px;
+  vertical-align: -.12em;
+  animation: pisca 1.05s steps(1) infinite;
+}
+
+@keyframes pisca {
+  50% { opacity: 0; }
+}
+
+/* ===== ferramentas ===== */
+#tools {
+  position: absolute;
+  display: flex;
+  left: 10px;
+  bottom: 8px;
+  gap: 8px;
+}
+
+.tool {
+  border: none;
+  background: #101010;
+  color: #e6e6e6;
+  border-radius: 50px;
+  width: 32px;
+  height: 32px;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+#del {
+  position: absolute;
+  right: 10px;
+  bottom: 8px;
+  background: #000;
+}
+
+/* ===== divisor ===== */
+#separator {
+  width: 92%;
+  max-width: 400px;
+  height: 3px;
+  margin: 10px 0 22px;
+  background: #272727;
+  border-radius: 50px;
+}
+
+/* ===== teclado ===== */
+#keys {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(4, 1fr);
+  background: #000;
+  width: 100%;
+  max-width: 440px;
+  padding: 0 10px 10px;
+}
+
+.number,
+.symbol,
+#equal,
+#clear {
+  border: none;
+  border-radius: 50%;
+  font-size: clamp(22px, 7vw, 38px);
+  font-weight: 800;
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  padding: 0;
+  line-height: 1;
+  background: var(--botao);
+  color: #e8e8e8;
+  cursor: pointer;
+  transition: filter .08s ease, transform .08s ease;
+}
+
+.number:active,
+.symbol:active,
+#equal:active,
+#clear:active,
+.tool:active {
+  filter: brightness(1.6);
+  transform: scale(.96);
+}
+
+.symbol {
+  color: var(--verde);
+}
+
+#clear {
+  color: #ff5a5a;
+}
+
+#equal {
+  color: #fafafa;
+  background: var(--verde-igual);
+}
+
+/* ===== histórico ===== */
+#history {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 78%;
+  height: 300px;
+  background: #000;
+  border-right: 1px solid #212121;
+  display: flex;
+  flex-direction: column;
+  z-index: 10;
+}
+
+#historyList {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px 14px 8px 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.histoItem {
+  display: block;
+  text-align: right;
+  padding: 10px 4px;
+  margin-top: 14px;
+  background: transparent;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+
+.histoItem:first-child {
+  margin-top: 0;
+}
+
+.histoItem:active {
+  opacity: .6;
+}
+
+.histoCalc {
+  display: block;
+  font-size: 18px;
+  font-weight: 500;
+  color: #fafafa;
+  word-break: break-all;
+}
+
+.histoResult {
+  display: block;
+  margin-top: 6px;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--verde-resultado);
+  word-break: break-all;
+}
+
+#historyEmpty {
+  color: #6b7280;
+  font-size: 13px;
+  text-align: center;
+  padding: 20px 8px;
+  margin-top: auto;
+}
+
+#historyFoot {
+  padding: 10px 8px 14px;
+  border-top: 1px solid #1a1a1a;
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: center;
+}
+
+#limparHistorico {
+  border: none;
+  border-radius: 24px;
+  background: #4d4d4d;
+  color: #fafafa;
+  font-size: 15px;
+  font-weight: 700;
+  padding: 12px 26px;
+  cursor: pointer;
+  width: 82%;
+}
+
+#limparHistorico:active {
+  filter: brightness(1.3);
+}
