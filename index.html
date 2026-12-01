@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#000000">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="estados.css">
+  <title>Calculadora</title>
+</head>
+<body>
+
+  <div id="screen">
+    <output id="output">0</output>
+    <output id="result"></output>
+
+    <div id="tools">
+      <button class="tool" onclick="openHistory()" aria-label="Histórico">🕐</button>
+      <button class="tool" onclick="more()" aria-label="Mais opções">📏</button>
+      <button class="tool" onclick="scien()" aria-label="Científica">🧪</button>
+    </div>
+
+    <button class="tool" id="del" onclick="del()" aria-label="Apagar">🗑</button>
+  </div>
+
+  <canvas id="separator"></canvas>
+
+  <div id="keys">
+    <button id="clear" class="symbol" onclick="clearAll()">C</button>
+    <button class="symbol" onclick="paren()">( )</button>
+    <button class="symbol" onclick="percent()">%</button>
+    <button class="symbol" onclick="division()">÷</button>
+    <button class="number" onclick="n(7)">7</button>
+    <button class="number" onclick="n(8)">8</button>
+    <button class="number" onclick="n(9)">9</button>
+    <button class="symbol" onclick="multi()">×</button>
+    <button class="number" onclick="n(4)">4</button>
+    <button class="number" onclick="n(5)">5</button>
+    <button class="number" onclick="n(6)">6</button>
+    <button class="symbol" onclick="sub()">−</button>
+    <button class="number" onclick="n(1)">1</button>
+    <button class="number" onclick="n(2)">2</button>
+    <button class="number" onclick="n(3)">3</button>
+    <button class="symbol" onclick="plus()">+</button>
+    <button class="number" onclick="posNeg()">+/−</button>
+    <button class="number" onclick="n(0)">0</button>
+    <button class="number" onclick="comma()">,</button>
+    <button id="equal" onclick="equal()">=</button>
+  </div>
+
+  <div id="history" class="hide">
+    <div id="historyList"></div>
+    <div id="historyFoot">
+      <button id="limparHistorico" onclick="histoClear()">Limpar histórico</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
