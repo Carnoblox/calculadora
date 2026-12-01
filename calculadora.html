@@ -362,6 +362,11 @@ button:focus-visible {
   </div>
 
   <script>
+// @ts-nocheck
+// Este arquivo é JavaScript puro, rodando no navegador.
+// O @ts-nocheck acima só evita que editores com checagem de TypeScript
+// reclamem de "implicit any" em parâmetros sem tipo. Não muda nada no app.
+
 const outputEl = document.getElementById("output");
 const resultEl = document.getElementById("result");
 const historyEl = document.getElementById("history");
@@ -641,12 +646,6 @@ function atualizarPreview() {
 /* ---------- leitura da expressão ---------- */
 
 const isOp = (c) => "+-*/".includes(c);
-const ultimo = () => (expr === "" ? "" : expr[expr.length - 1]);
-const ultimoNumero = () => {
-  const m = expr.match(/(\d+\.?\d*)$/);
-  return m ? m[1] : "";
-};
-
 function contarParenteses(texto) {
   const alvo = texto === undefined ? expr : texto;
   let abertos = 0;
