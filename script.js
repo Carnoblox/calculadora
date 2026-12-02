@@ -194,9 +194,14 @@ function parEnvolvente() {
 
   if (abre === -1) return null;
 
-  const fecha = acharFechamento(abre);
-  if (fecha === -1 || cursor > fecha) return null;
   if (cursor <= abre + 1) return null;
+
+  const fecha = acharFechamento(abre);
+
+  // ainda não fechou: acende só a abertura, para dar retorno enquanto digita
+  if (fecha === -1) return { abre: abre, fecha: -1 };
+
+  if (cursor > fecha) return null;
 
   return { abre: abre, fecha: fecha };
 }
@@ -697,8 +702,23 @@ function avaliar(texto) {
 
 /* ---------- igual ---------- */
 
+/* só é conta se tem operador de verdade (o "-" de número negativo não conta) */
+function temCalculo() {
+  for (let i = 0; i < expr.length; i++) {
+    const c = expr[i];
+    if ("+-*/".includes(c)) {
+      const antes = expr[i - 1];
+      if (antes !== undefined && (/[0-9]/.test(antes) || antes === ")" || antes === "%")) return true;
+    }
+  }
+  return false;
+}
+
 function equal() {
   if (expr === "") return;
+
+  // número solto não é conta: não faz nada e não entra no histórico
+  if (!temCalculo()) return;
 
   let aberto = contarParenteses();
   while (aberto > 0) {
