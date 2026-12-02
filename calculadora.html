@@ -82,7 +82,8 @@ body {
   color: #fff;
 }
 
-.paren.par-ativa {
+/* o conteúdo coberto pelo parêntese colado no cursor fica verde */
+.ch.par-ativa {
   color: var(--verde);
 }
 
@@ -562,49 +563,57 @@ function acharFechamento(abre) {
   return -1;
 }
 
-/* par de parênteses que fica verde.
-   Regra: só se o caractere logo ANTES do cursor é parte de um número
-   (dígito ou vírgula). O par aceso é o mais interno que envolve esse número.
-     verde:  1×(3|4)   1×(34|)
-     branco: 1×(|34)   1×(34)|   1×(58×|(90))   (1)|×2 */
-function parEnvolvente() {
-  const anterior = cursor > 0 ? expr[cursor - 1] : "";
-  if (!/[0-9.]/.test(anterior)) return null;
-
-  // sobe a partir do número até achar o "(" que o envolve
+function acharAbertura(fecha) {
   let nivel = 0;
-  let abre = -1;
-
-  for (let i = cursor - 1; i >= 0; i--) {
+  for (let i = fecha - 1; i >= 0; i--) {
     if (expr[i] === ")") nivel++;
     else if (expr[i] === "(") {
-      if (nivel === 0) {
-        abre = i;
-        break;
-      }
+      if (nivel === 0) return i;
       nivel--;
     }
   }
-
-  if (abre === -1) return null;
-
-  // ainda não fechou: acende só a abertura enquanto digita
-  return { abre: abre, fecha: acharFechamento(abre) };
+  return -1;
 }
 
-function classeDoItem(item, par) {
+/* Fica verde o CONTEÚDO coberto pelo parêntese colado no cursor.
+   Só vale quando o caractere logo antes do cursor é "(" ou ")".
+    1×(20)|            -> 20
+    1×(|20)            -> 20
+    1×(2×(30)|×4)      -> 30
+    1×(|2×(30)×4)      -> 2×(30)×4
+    qualquer outra posição -> nada */
+function faixaVerde() {
+  const anterior = cursor > 0 ? expr[cursor - 1] : "";
+  if (anterior !== "(" && anterior !== ")") return null;
+
+  if (anterior === "(") {
+    const abre = cursor - 1;
+    const fecha = acharFechamento(abre);
+    const fim = fecha === -1 ? expr.length - 1 : fecha - 1;
+    if (fim < abre + 1) return null;
+    return { ini: abre + 1, fim: fim };
+  }
+
+  const fecha = cursor - 1;
+  const abre = acharAbertura(fecha);
+  if (abre === -1) return null;
+  if (fecha - 1 < abre + 1) return null;
+  return { ini: abre + 1, fim: fecha - 1 };
+}
+
+function classeDoItem(item, faixa) {
   let classe = "ch ";
   if (item.tipo === "op") classe += "simbolo";
   else if (item.tipo === "paren") classe += "paren";
   else classe += "numero";
   if (item.sep) classe += " sep";
-  if (par && !item.sep && (item.i === par.abre || item.i === par.fecha)) classe += " par-ativa";
+  if (faixa && !item.sep && item.i >= faixa.ini && item.i <= faixa.fim) classe += " par-ativa";
   return classe;
 }
 
 function updateVisor(semPreview) {
   const itens = montarItens();
-  const par = parEnvolvente();
+  const faixa = faixaVerde();
   const linhas = montarLinhas(agrupar(itens));
 
   let cursorEmitido = false;
@@ -630,7 +639,7 @@ function updateVisor(semPreview) {
           if (item.tipo === "op") conteudo = formatarSimbolo(item.chr);
 
           htmlLinha +=
-            '<span class="' + classeDoItem(item, par) + '" data-i="' + item.i + '">' + conteudo + "</span>";
+            '<span class="' + classeDoItem(item, faixa) + '" data-i="' + item.i + '">' + conteudo + "</span>";
         }
 
         htmlLinha += "</span>";
