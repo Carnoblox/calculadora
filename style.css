@@ -49,11 +49,20 @@ body {
   text-align: right;
   font-size: clamp(28px, 9vw, 50px);
   font-weight: 700;
-  line-height: 1.15;
-  word-break: break-all;
+  line-height: 1.18;
   color: #fff;
   max-height: 100%;
   overflow: hidden;
+}
+
+/* cada linha é controlada pelo JS; nada quebra no meio de um número */
+#output .linha {
+  display: block;
+  white-space: nowrap;
+}
+
+#output .grupo {
+  white-space: nowrap;
 }
 
 .simbolo {
@@ -104,11 +113,21 @@ body {
 
 .cursor {
   display: inline-block;
-  width: 2px;
-  height: .95em;
-  background: var(--verde);
-  margin-left: 3px;
+  width: 0;
+  height: 1em;
+  position: relative;
+  margin: 0;
   vertical-align: -.12em;
+}
+
+.cursor::after {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: 0;
+  width: 2px;
+  height: 100%;
+  background: var(--verde);
   animation: pisca 1.05s steps(1) infinite;
 }
 
