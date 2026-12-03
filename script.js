@@ -186,45 +186,42 @@ function acharAbertura(fecha) {
   return -1;
 }
 
-/* Fica verde o CONTEÚDO coberto pelo parêntese colado no cursor.
+/* Ficam verdes OS PARÊNTESES do par colado no cursor.
    Só vale quando o caractere logo antes do cursor é "(" ou ")".
-    1×(20)|            -> 20
-    1×(|20)            -> 20
-    1×(2×(30)|×4)      -> 30
-    1×(|2×(30)×4)      -> 2×(30)×4
+    o rótulo abaixo diz qual par acende:
+    1×(20)|        -> par que cobre 20
+    1×(|20)        -> par que cobre 20
+    1×(2×(30)|×4)  -> par que cobre 30
+    1×(|2×(30)×4)  -> par que cobre 2×(30)×4
     qualquer outra posição -> nada */
-function faixaVerde() {
+function parDoCursor() {
   const anterior = cursor > 0 ? expr[cursor - 1] : "";
   if (anterior !== "(" && anterior !== ")") return null;
 
   if (anterior === "(") {
     const abre = cursor - 1;
-    const fecha = acharFechamento(abre);
-    const fim = fecha === -1 ? expr.length - 1 : fecha - 1;
-    if (fim < abre + 1) return null;
-    return { ini: abre + 1, fim: fim };
+    return { abre: abre, fecha: acharFechamento(abre) };
   }
 
   const fecha = cursor - 1;
   const abre = acharAbertura(fecha);
   if (abre === -1) return null;
-  if (fecha - 1 < abre + 1) return null;
-  return { ini: abre + 1, fim: fecha - 1 };
+  return { abre: abre, fecha: fecha };
 }
 
-function classeDoItem(item, faixa) {
+function classeDoItem(item, par) {
   let classe = "ch ";
   if (item.tipo === "op") classe += "simbolo";
   else if (item.tipo === "paren") classe += "paren";
   else classe += "numero";
   if (item.sep) classe += " sep";
-  if (faixa && !item.sep && item.i >= faixa.ini && item.i <= faixa.fim) classe += " par-ativa";
+  if (par && item.tipo === "paren" && (item.i === par.abre || item.i === par.fecha)) classe += " par-ativa";
   return classe;
 }
 
 function updateVisor(semPreview) {
   const itens = montarItens();
-  const faixa = faixaVerde();
+  const par = parDoCursor();
   const linhas = montarLinhas(agrupar(itens));
 
   let cursorEmitido = false;
@@ -250,7 +247,7 @@ function updateVisor(semPreview) {
           if (item.tipo === "op") conteudo = formatarSimbolo(item.chr);
 
           htmlLinha +=
-            '<span class="' + classeDoItem(item, faixa) + '" data-i="' + item.i + '">' + conteudo + "</span>";
+            '<span class="' + classeDoItem(item, par) + '" data-i="' + item.i + '">' + conteudo + "</span>";
         }
 
         htmlLinha += "</span>";
