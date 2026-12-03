@@ -74,8 +74,8 @@ body {
   color: #fff;
 }
 
-/* o conteúdo coberto pelo parêntese colado no cursor fica verde */
-.ch.par-ativa {
+/* o par de parênteses colado no cursor fica verde */
+.paren.par-ativa {
   color: var(--verde);
 }
 
