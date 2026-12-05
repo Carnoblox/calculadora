@@ -1,37 +1,60 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-br">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#050505">
-  <meta name="description" content="Calc Black — calculadora rápida, científica e inteligente.">
-  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#000000">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="estados.css">
-  <link rel="manifest" href="manifest.webmanifest">
   <title>Calc Black</title>
 </head>
 <body>
-  <main class="app-shell">
-    <header class="topbar">
-      <div class="brand-lockup"><span class="brand-mark">C</span><div><strong>Calc Black</strong><span class="tagline">precisão no seu ritmo</span></div></div>
-      <div class="top-actions"><span id="memoryIndicator" class="memory-indicator" aria-label="Memória vazia">M</span><button class="icon-button" id="copyButton" type="button" aria-label="Copiar resultado" title="Copiar resultado">⧉</button><button class="icon-button" id="menuButton" type="button" aria-label="Mais opções" title="Mais opções">⋯</button></div>
-    </header>
-    <section id="screen" aria-label="Visor da calculadora">
-      <div class="expression-caption">CALC BLACK <span id="modeLabel">BÁSICA</span></div>
-      <output id="output" tabindex="0" aria-live="polite">0</output><output id="result" aria-label="Resultado prévio"></output>
-      <div class="screen-footer"><span id="statusMessage">Pronta para calcular</span><button id="backspaceButton" class="screen-action" type="button" aria-label="Apagar último caractere">⌫</button></div>
-    </section>
-    <div class="quick-tools" aria-label="Ferramentas"><button class="quick-tool active" id="historyButton" type="button"><span>◷</span> Histórico</button><button class="quick-tool" id="converterButton" type="button"><span>⇄</span> Converter</button><button class="quick-tool" id="scientificButton" type="button"><span>∑</span> Científica</button></div>
-    <section id="memoryBar" class="memory-bar" aria-label="Memória"><span class="memory-label">MEMÓRIA</span><button type="button" data-memory="mc">MC</button><button type="button" data-memory="mr">MR</button><button type="button" data-memory="mplus">M+</button><button type="button" data-memory="mminus">M−</button><button type="button" data-memory="ms">MS</button></section>
-    <section id="scientificPanel" class="utility-panel hide" aria-label="Teclado científico"><div class="panel-heading"><div><strong>Funções científicas</strong><span>Toque para inserir na expressão</span></div><button class="panel-close" type="button" data-close-panel>×</button></div><div class="scientific-grid"><button type="button" data-insert="sin(">sin</button><button type="button" data-insert="cos(">cos</button><button type="button" data-insert="tan(">tan</button><button type="button" data-insert="sqrt(">√</button><button type="button" data-insert="ln(">ln</button><button type="button" data-insert="log(">log</button><button type="button" data-insert="abs(">abs</button><button type="button" data-insert="^2">x²</button><button type="button" data-insert="pi">π</button><button type="button" data-insert="e">e</button><button type="button" data-insert="^">xʸ</button><button type="button" data-insert="!">x!</button></div><label class="angle-toggle"><input id="degreeToggle" type="checkbox" checked> Graus <span>desmarque para radianos</span></label></section>
-    <section id="converterPanel" class="utility-panel hide" aria-label="Conversor de unidades"><div class="panel-heading"><div><strong>Conversor rápido</strong><span>Sem internet e sem anúncios</span></div><button class="panel-close" type="button" data-close-panel>×</button></div><div class="converter-controls"><select id="converterType" aria-label="Tipo de conversão"><option value="length">Comprimento</option><option value="mass">Massa</option><option value="area">Área</option><option value="volume">Volume</option><option value="temperature">Temperatura</option></select><input id="converterValue" inputmode="decimal" value="1" aria-label="Valor para converter"></div><div id="converterResults" class="converter-results"></div></section>
-    <div id="separator" role="presentation"></div>
-    <section id="keys" aria-label="Teclado da calculadora"><button id="clear" class="symbol" type="button">AC</button><button class="symbol" type="button" data-action="paren">( )</button><button class="symbol" type="button" data-action="percent">%</button><button class="symbol" type="button" data-action="division">÷</button><button class="number" type="button" data-number="7">7</button><button class="number" type="button" data-number="8">8</button><button class="number" type="button" data-number="9">9</button><button class="symbol" type="button" data-action="multi">×</button><button class="number" type="button" data-number="4">4</button><button class="number" type="button" data-number="5">5</button><button class="number" type="button" data-number="6">6</button><button class="symbol" type="button" data-action="sub">−</button><button class="number" type="button" data-number="1">1</button><button class="number" type="button" data-number="2">2</button><button class="number" type="button" data-number="3">3</button><button class="symbol" type="button" data-action="plus">+</button><button class="number" type="button" data-action="posNeg">+/−</button><button class="number" type="button" data-number="0">0</button><button class="number" type="button" data-action="comma">,</button><button id="equal" type="button">=</button></section>
-  </main>
-  <aside id="history" class="history-drawer hide" aria-label="Histórico de cálculos"><div class="drawer-header"><div><strong>Histórico</strong><span id="historyCount">0 cálculos</span></div><button class="panel-close" type="button" data-close-history>×</button></div><div id="historyList" class="history-list"></div><div class="drawer-footer"><button id="clearHistory" type="button">Limpar histórico</button></div></aside>
-  <div id="scrim" class="scrim hide"></div><div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div id="screen">
+    <output id="output">0</output>
+    <output id="result"></output>
+
+    <div id="tools">
+      <button class="tool" onclick="openHistory()" aria-label="Histórico">🕐</button>
+      <button class="tool" onclick="more()" aria-label="Mais opções">📏</button>
+      <button class="tool" onclick="scien()" aria-label="Científica">🧪</button>
+    </div>
+
+    <button class="tool" id="del" onclick="del()" aria-label="Apagar">🗑</button>
+  </div>
+
+  <canvas id="separator"></canvas>
+
+  <div id="keys">
+    <button id="clear" class="symbol" onclick="clearAll()">C</button>
+    <button class="symbol" onclick="paren()">( )</button>
+    <button class="symbol" onclick="percent()">%</button>
+    <button class="symbol" onclick="division()">÷</button>
+    <button class="number" onclick="n(7)">7</button>
+    <button class="number" onclick="n(8)">8</button>
+    <button class="number" onclick="n(9)">9</button>
+    <button class="symbol" onclick="multi()">×</button>
+    <button class="number" onclick="n(4)">4</button>
+    <button class="number" onclick="n(5)">5</button>
+    <button class="number" onclick="n(6)">6</button>
+    <button class="symbol" onclick="sub()">−</button>
+    <button class="number" onclick="n(1)">1</button>
+    <button class="number" onclick="n(2)">2</button>
+    <button class="number" onclick="n(3)">3</button>
+    <button class="symbol" onclick="plus()">+</button>
+    <button class="number" onclick="posNeg()">+/−</button>
+    <button class="number" onclick="n(0)">0</button>
+    <button class="number" onclick="comma()">,</button>
+    <button id="equal" onclick="equal()">=</button>
+  </div>
+
+  <div id="history" class="hide">
+    <div id="historyList"></div>
+    <div id="historyFoot">
+      <button id="limparHistorico" onclick="histoClear()">Limpar histórico</button>
+    </div>
+  </div>
+
   <script src="script.js"></script>
-  <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});</script>
 </body>
 </html>
