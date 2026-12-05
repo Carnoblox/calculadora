@@ -1,8 +1,1 @@
-.hide {
-  display: none !important;
-}
-
-button:focus-visible {
-  outline: 2px solid #76da3a;
-  outline-offset: 2px;
-}
+button{font-family:inherit}button:disabled{opacity:.4;cursor:not-allowed}.is-error{color:#ff7777!important}.shake{animation:shake .25s ease}@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
