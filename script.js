@@ -15,6 +15,8 @@ let expr = "";              // ASCII
 let lastResult = "";        // resultado final
 let justEvaluated = false;  // próximo número começa do zero
 let cursor = 0;             // posição do cursor dentro da expressão (0..expr.length)
+let modo = null;            // null | "sci" | "eng"
+let angulo = "DEG";         // DEG | RAD
 
 /* ---------- formatação ---------- */
 
@@ -22,6 +24,7 @@ function formatarSimbolo(c) {
   if (c === "*") return "×";
   if (c === "/") return "÷";
   if (c === "-") return "−";
+  if (c === "p") return "π";
   return c;
 }
 
@@ -110,7 +113,8 @@ function montarItens() {
       continue;
     }
 
-    if ("+-*/%".includes(c)) itens.push({ chr: c, i, tipo: "op" });
+    if ("+-*/%^".includes(c)) itens.push({ chr: c, i, tipo: "op" });
+    else if (c === "p") itens.push({ chr: "π", i, tipo: "num" });
     else if (c === "(" || c === ")") itens.push({ chr: c, i, tipo: "paren" });
     else itens.push({ chr: c, i, tipo: "num" });
 
@@ -333,7 +337,7 @@ function posicionarCursor(evento) {
 function atualizarPreview() {
   let parcial = expr;
 
-  while (parcial !== "" && "+-*/".includes(parcial[parcial.length - 1])) {
+  while (parcial !== "" && "+-*/^".includes(parcial[parcial.length - 1])) {
     parcial = parcial.slice(0, -1);
   }
 
@@ -360,7 +364,7 @@ function atualizarPreview() {
       resultEl.textContent = "";
       return;
     }
-    resultEl.textContent = numeroBonito(res);
+    resultEl.textContent = modo === "eng" ? engenharia(res) : numeroBonito(res);
   } catch (erro) {
     resultEl.textContent = "";
   }
@@ -368,7 +372,7 @@ function atualizarPreview() {
 
 /* ---------- leitura da expressão ---------- */
 
-const isOp = (c) => "+-*/".includes(c);
+const isOp = (c) => "+-*/^".includes(c);
 function contarParenteses(texto) {
   const alvo = texto === undefined ? expr : texto;
   let abertos = 0;
@@ -487,6 +491,13 @@ function inserirOperador(op) {
     expr = antes.slice(0, -1) + depois;
     cursor = antes.length - 1;
     inserirOperador(op);
+    return;
+  }
+
+  if (anterior === "^" && (op === "-" || op === "+")) {
+    expr = antes + op + depois;
+    cursor = antes.length + 1;
+    updateVisor();
     return;
   }
 
@@ -615,7 +626,13 @@ function tokenize(texto) {
       continue;
     }
 
-    if ("+-*/()%".includes(c)) {
+    if (c === "p") {
+      tokens.push({ tipo: "num", valor: Math.PI });
+      i++;
+      continue;
+    }
+
+    if ("+-*/()%^".includes(c)) {
       tokens.push({ tipo: c });
       i++;
       continue;
@@ -656,16 +673,30 @@ function avaliar(texto) {
   }
 
   function termo() {
-    let esquerda = fator();
+    let esquerda = potencia();
 
     while (ver() && (ver().tipo === "*" || ver().tipo === "/")) {
       const op = consumir().tipo;
-      const direita = fator();
+      const direita = potencia();
       if (op === "/" && direita === 0) throw new Error("Divisão por zero");
       esquerda = op === "*" ? esquerda * direita : esquerda / direita;
     }
 
     return esquerda;
+  }
+
+  function potencia() {
+    const base = fator();
+
+    if (ver() && ver().tipo === "^") {
+      consumir();
+      const expoente = potencia();
+      const resultado = Math.pow(base, expoente);
+      if (isNaN(resultado)) throw new Error("Potência inválida");
+      return resultado;
+    }
+
+    return base;
   }
 
   function fator() {
@@ -707,9 +738,11 @@ function avaliar(texto) {
 
 /* só é conta se tem operador de verdade (o "-" de número negativo não conta) */
 function temCalculo() {
+  if (expr.includes("p")) return true;
+
   for (let i = 0; i < expr.length; i++) {
     const c = expr[i];
-    if ("+-*/".includes(c)) {
+    if ("+-*/^".includes(c)) {
       const antes = expr[i - 1];
       if (antes !== undefined && (/[0-9]/.test(antes) || antes === ")" || antes === "%")) return true;
     }
@@ -742,6 +775,7 @@ function equal() {
     cursor = expr.length;
     justEvaluated = true;
     updateVisor(true);
+    if (modo === "eng") resultEl.textContent = engenharia(res);
   } catch (erro) {
     outputEl.innerHTML = '<span class="simbolo">Erro</span>';
     resultEl.textContent = "";
@@ -858,14 +892,257 @@ window.addEventListener("resize", () => {
   if (!historyEl.classList.contains("hide")) ajustarAlturaHistorico();
 });
 
-/* --------- botões que ainda não têm função --------- */
+/* ================ Modos: engenheiro e científico ================ */
 
-function more() {
-  // futuro: conversor de unidades
+const FUNCOES = {
+  sci: [
+    ["sin", "sin"], ["cos", "cos"], ["tan", "tan"], ["√", "raiz"],
+    ["ln", "ln"], ["log", "log"], ["x²", "quadrado"], ["x^y", "potencia"]
+  ],
+  eng: [
+    ["√", "raiz"], ["∛", "cubo"], ["x^y", "potencia"], ["1/x", "inverso"],
+    ["EXP", "exp10"], ["π", "pi"], ["x²", "quadrado"], ["e", "euler"]
+  ]
+};
+
+const PREFIXOS = [
+  [18, "E"], [15, "P"], [12, "T"], [9, "G"], [6, "M"], [3, "k"],
+  [0, ""], [-3, "m"], [-6, "µ"], [-9, "n"], [-12, "p"], [-15, "f"]
+];
+
+const SUPER = {
+  "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴",
+  "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹", "-": "⁻"
+};
+
+function sobrescrito(n) {
+  return String(n).split("").map((c) => SUPER[c] || c).join("");
 }
 
-function scien() {
-  // futuro: funções científicas
+/* 1234567 -> "1,234567 M" ; 0,00042 -> "420 µ" */
+function engenharia(valor) {
+  if (!isFinite(valor)) return "Erro";
+  if (valor === 0) return "0";
+
+  const sinal = valor < 0 ? "−" : "";
+  const abs = Math.abs(valor);
+
+  let exp = Math.floor(Math.log10(abs) / 3) * 3;
+  let mant = abs / Math.pow(10, exp);
+
+  if (mant >= 1000) { mant /= 1000; exp += 3; }
+  if (mant < 1) { mant *= 1000; exp -= 3; }
+
+  const texto = formatarNumero(String(parseFloat(mant.toPrecision(6))));
+  const prefixo = PREFIXOS.filter((par) => par[0] === exp)[0];
+
+  if (prefixo) return sinal + texto + (prefixo[1] ? " " + prefixo[1] : "");
+  return sinal + texto + "×10" + sobrescrito(exp);
+}
+
+/* ---------- ligar e desligar os modos ---------- */
+
+function renderFuncoes() {
+  const alvo = document.getElementById("funcs");
+  if (!alvo) return;
+
+  if (!modo) {
+    alvo.innerHTML = "";
+    alvo.classList.add("hide");
+    return;
+  }
+
+  alvo.classList.remove("hide");
+  alvo.innerHTML = FUNCOES[modo]
+    .map((par) => '<button type="button" onclick="teclaFuncao(\'' + par[1] + '\')">' + par[0] + "</button>")
+    .join("");
+}
+
+function definirModo(novo) {
+  modo = novo;
+
+  const bEng = document.getElementById("btnEng");
+  const bSci = document.getElementById("btnSci");
+  const chip = document.getElementById("chipAngulo");
+
+  if (bEng) bEng.classList.toggle("ativo", modo === "eng");
+  if (bSci) bSci.classList.toggle("ativo", modo === "sci");
+  if (chip) chip.classList.toggle("hide", modo !== "sci");
+  if (document.body) document.body.classList.toggle("modo-ativo", modo !== null);
+
+  renderFuncoes();
+  updateVisor();
+}
+
+function modoEngenheiro() {
+  definirModo(modo === "eng" ? null : "eng");
+}
+
+function modoCientifico() {
+  definirModo(modo === "sci" ? null : "sci");
+}
+
+function alternarAngulo() {
+  angulo = angulo === "DEG" ? "RAD" : "DEG";
+  const chip = document.getElementById("chipAngulo");
+  if (chip) chip.textContent = angulo;
+  updateVisor();
+}
+
+/* ---------- aplicar função no número do cursor ---------- */
+
+function alvoDaFuncao() {
+  const num = numeroNoCursor();
+
+  if (num.texto !== "" && num.texto !== ".") {
+    return { ini: num.ini, fim: num.fim, valor: parseFloat(num.texto) };
+  }
+
+  if (expr[cursor - 1] === "p") return { ini: cursor - 1, fim: cursor, valor: Math.PI };
+  if (expr[cursor] === "p") return { ini: cursor, fim: cursor + 1, valor: Math.PI };
+
+  return null;
+}
+
+function aplicarNoAlvo(fn) {
+  const alvo = alvoDaFuncao();
+  if (!alvo) return;
+
+  let resultado;
+  try {
+    resultado = fn(alvo.valor);
+  } catch (erro) {
+    resultEl.textContent = "Erro";
+    return;
+  }
+
+  if (typeof resultado !== "number" || !isFinite(resultado)) {
+    resultEl.textContent = "Erro";
+    return;
+  }
+
+  const texto = String(parseFloat(resultado.toPrecision(12)));
+  expr = expr.slice(0, alvo.ini) + texto + expr.slice(alvo.fim);
+  cursor = alvo.ini + texto.length;
+  justEvaluated = false;
+  updateVisor();
+}
+
+const paraRad = (v) => (angulo === "DEG" ? (v * Math.PI) / 180 : v);
+
+function limparTrigo(r) {
+  const arredondado = Math.abs(r) < 1e-12 ? 0 : r;
+  return parseFloat(arredondado.toPrecision(12));
+}
+
+/* ---------- teclas de função ---------- */
+
+function teclaFuncao(acao) {
+  switch (acao) {
+    case "sin":
+      return aplicarNoAlvo((v) => limparTrigo(Math.sin(paraRad(v))));
+
+    case "cos":
+      return aplicarNoAlvo((v) => limparTrigo(Math.cos(paraRad(v))));
+
+    case "tan":
+      return aplicarNoAlvo((v) => {
+        if (angulo === "DEG") {
+          const resto = ((v % 180) + 180) % 180;
+          if (Math.abs(resto - 90) < 1e-9) throw new Error("Tangente indefinida");
+        } else {
+          const resto = ((v % Math.PI) + Math.PI) % Math.PI;
+          if (Math.abs(resto - Math.PI / 2) < 1e-12) throw new Error("Tangente indefinida");
+        }
+        return limparTrigo(Math.tan(paraRad(v)));
+      });
+
+    case "ln":
+      return aplicarNoAlvo((v) => {
+        if (v <= 0) throw new Error("Log de zero ou negativo");
+        return Math.log(v);
+      });
+
+    case "log":
+      return aplicarNoAlvo((v) => {
+        if (v <= 0) throw new Error("Log de zero ou negativo");
+        return Math.log10(v);
+      });
+
+    case "raiz":
+      return aplicarNoAlvo((v) => {
+        if (v < 0) throw new Error("Raiz de negativo");
+        return Math.sqrt(v);
+      });
+
+    case "cubo":
+      return aplicarNoAlvo((v) => Math.cbrt(v));
+
+    case "quadrado":
+      return aplicarNoAlvo((v) => v * v);
+
+    case "inverso":
+      return aplicarNoAlvo((v) => {
+        if (v === 0) throw new Error("Divisão por zero");
+        return 1 / v;
+      });
+
+    case "potencia":
+      return teclaPotencia();
+
+    case "exp10":
+      return teclaExp();
+
+    case "pi":
+      return teclaPi();
+
+    case "euler":
+      return teclaEuler();
+  }
+}
+
+/* ---------- teclas que inserem símbolo ---------- */
+
+const ANTES_DE_OPERANDO = "+-*/^(";
+
+function teclaPotencia() {
+  const anterior = expr.slice(0, cursor).slice(-1);
+  if (anterior === "" || ANTES_DE_OPERANDO.includes(anterior)) return;
+
+  justEvaluated = false;
+  inserir("^");
+  updateVisor();
+}
+
+function teclaExp() {
+  const anterior = expr.slice(0, cursor).slice(-1);
+
+  justEvaluated = false;
+  if (anterior === "" || ANTES_DE_OPERANDO.includes(anterior)) inserir("10^");
+  else inserir("*10^");
+
+  updateVisor();
+}
+
+function teclaPi() {
+  const anterior = expr.slice(0, cursor).slice(-1);
+
+  justEvaluated = false;
+  if (anterior === "" || ANTES_DE_OPERANDO.includes(anterior)) inserir("p");
+  else inserir("*p");
+
+  updateVisor();
+}
+
+function teclaEuler() {
+  const anterior = expr.slice(0, cursor).slice(-1);
+  const valor = "2.71828182846";
+
+  justEvaluated = false;
+  if (anterior === "" || ANTES_DE_OPERANDO.includes(anterior)) inserir(valor);
+  else inserir("*" + valor);
+
+  updateVisor();
 }
 
 /* ---------- teclado físico ---------- */

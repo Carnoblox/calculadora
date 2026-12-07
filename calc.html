@@ -20,8 +20,9 @@
 
     <div id="tools">
       <button class="tool" onclick="openHistory()" aria-label="Histórico">🕐</button>
-      <button class="tool" onclick="more()" aria-label="Mais opções">📏</button>
-      <button class="tool" onclick="scien()" aria-label="Científica">🧪</button>
+      <button class="tool" id="btnEng" onclick="modoEngenheiro()" aria-label="Modo engenheiro">📏</button>
+      <button class="tool" id="btnSci" onclick="modoCientifico()" aria-label="Modo científico">🧪</button>
+      <button class="tool hide" id="chipAngulo" onclick="alternarAngulo()" aria-label="Ângulo">DEG</button>
     </div>
 
     <button class="tool" id="del" onclick="del()" aria-label="Apagar">🗑</button>
@@ -29,7 +30,9 @@
 
   <canvas id="separator"></canvas>
 
-  <div id="keys">
+  <div id="painel">
+    <div id="funcs" class="hide"></div>
+    <div id="keys">
     <button id="clear" class="symbol" onclick="clearAll()">C</button>
     <button class="symbol" onclick="paren()">( )</button>
     <button class="symbol" onclick="percent()">%</button>
@@ -49,7 +52,8 @@
     <button class="number" onclick="posNeg()">+/−</button>
     <button class="number" onclick="n(0)">0</button>
     <button class="number" onclick="comma()">,</button>
-    <button id="equal" onclick="equal()">=</button>
+      <button id="equal" onclick="equal()">=</button>
+    </div>
   </div>
 
   <div id="history" class="hide">

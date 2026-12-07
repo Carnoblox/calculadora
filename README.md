@@ -31,3 +31,6 @@ Depois abra `http://localhost:8099/`.
 - Tocar no visor move o cursor para o ponto tocado.
 - O par de parênteses colado no cursor acende em verde.
 - Histórico fica no `localStorage` do aparelho, com as 60 últimas contas.
+- Botão 📏 liga o modo engenheiro: raiz, ∛, x^y, 1/x, EXP (×10^n), π, x² e e, com o resultado em notação de engenharia (prefixos SI).
+- Botão 🧪 liga o modo científico: sin, cos, tan (DEG/RAD), ln, log, x² e x^y.
+- As funções agem sobre o número onde está o cursor; x^y e EXP entram na expressão e o `^` tem precedência sobre × e ÷.
