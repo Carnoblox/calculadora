@@ -2,59 +2,389 @@
 <html lang="pt-br">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#000000">
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="estados.css">
-  <title>Calculadora</title>
+  <meta name="description" content="Calc Black: calculadora escura, rápida e feita para o celular. Parênteses inteligentes, histórico e teclado grande. Sem anúncios.">
+  <title>Calc Black — calculadora para celular</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="manifest" href="site.webmanifest">
+  <meta property="og:title" content="Calc Black">
+  <meta property="og:description" content="Calculadora escura, rápida e feita para o celular. Sem anúncios.">
+  <meta property="og:type" content="website">
+  <style>
+    :root {
+      --verde: #76da3a;
+      --verde-claro: #9cd260;
+      --verde-forte: #2b840c;
+      --fundo: #000;
+      --cartao: #0d0d0d;
+      --borda: #1e1e1e;
+      --texto: #ededed;
+      --fraco: #8a8a8a;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body { margin: 0; padding: 0; }
+
+    body {
+      background: var(--fundo);
+      color: var(--texto);
+      font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 0 20px 56px;
+    }
+
+    /* ---------- topo ---------- */
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 0 4px;
+    }
+
+    .marca {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: .02em;
+    }
+
+    .marca svg { display: block; border-radius: 7px; }
+
+    .top a.abrir {
+      color: var(--verde);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid #23331b;
+      background: #0b1308;
+      padding: 9px 16px;
+      border-radius: 999px;
+      min-height: 40px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    /* ---------- herói ---------- */
+    .hero { padding: 34px 0 8px; }
+
+    .selo {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--verde);
+      border: 1px solid #22331a;
+      background: #0a1207;
+      padding: 6px 11px;
+      border-radius: 999px;
+    }
+
+    h1 {
+      margin: 16px 0 0;
+      font-size: clamp(38px, 12vw, 58px);
+      line-height: .98;
+      letter-spacing: -.035em;
+      font-weight: 800;
+    }
+
+    h1 span { color: var(--verde); }
+
+    .sub {
+      margin: 16px 0 0;
+      font-size: 16px;
+      color: #b9b9b9;
+      max-width: 30em;
+    }
+
+    .cta {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 24px;
+    }
+
+    .botao {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 54px;
+      border-radius: 16px;
+      font-size: 17px;
+      font-weight: 800;
+      text-decoration: none;
+      border: none;
+      transition: filter .12s ease, transform .12s ease;
+    }
+
+    .botao:active { transform: scale(.985); filter: brightness(1.12); }
+
+    .botao.principal {
+      background: var(--verde-forte);
+      color: #fff;
+      box-shadow: 0 10px 30px rgba(43, 132, 12, .28);
+    }
+
+    .botao.secundario {
+      background: transparent;
+      color: #cfcfcf;
+      border: 1px solid var(--borda);
+      font-weight: 700;
+      font-size: 15px;
+      min-height: 48px;
+    }
+
+    /* ---------- prévia do aparelho ---------- */
+    .previa {
+      margin: 34px auto 0;
+      width: 100%;
+      max-width: 300px;
+      background: #050505;
+      border: 1px solid #1a1a1a;
+      border-radius: 28px;
+      padding: 16px 14px 14px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, .9), inset 0 0 0 1px rgba(255, 255, 255, .02);
+    }
+
+    .previa .visor {
+      text-align: right;
+      padding: 6px 6px 18px;
+    }
+
+    .previa .conta {
+      font-size: 12px;
+      color: #6f6f6f;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .previa .total {
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -.02em;
+      color: #fff;
+      margin-top: 4px;
+    }
+
+    .previa .total b { color: var(--verde-claro); }
+
+    .previa .grade {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+
+    .previa .grade i {
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #171717;
+      border-radius: 50%;
+      font-style: normal;
+      font-size: 15px;
+      font-weight: 800;
+      color: #e8e8e8;
+    }
+
+    .previa .grade i.s { color: var(--verde); }
+    .previa .grade i.igual { background: var(--verde-forte); color: #fff; }
+
+    /* ---------- seções ---------- */
+    section { margin-top: 46px; }
+
+    h2 {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--fraco);
+      margin: 0 0 16px;
+    }
+
+    .recursos { display: grid; gap: 10px; }
+
+    .recurso {
+      background: var(--cartao);
+      border: 1px solid var(--borda);
+      border-radius: 16px;
+      padding: 15px 16px;
+    }
+
+    .recurso strong {
+      display: block;
+      font-size: 15px;
+      font-weight: 800;
+      color: #f2f2f2;
+    }
+
+    .recurso p {
+      margin: 5px 0 0;
+      font-size: 13.5px;
+      color: #9d9d9d;
+    }
+
+    .passos { display: grid; gap: 10px; }
+
+    .passo {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      background: var(--cartao);
+      border: 1px solid var(--borda);
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+
+    .passo .num {
+      flex: 0 0 auto;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #14210d;
+      color: var(--verde);
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .passo div p {
+      margin: 0;
+      font-size: 13.5px;
+      color: #b0b0b0;
+    }
+
+    .passo div p b { color: #f0f0f0; font-weight: 700; }
+
+    .fim {
+      margin-top: 46px;
+      padding-top: 20px;
+      border-top: 1px solid var(--borda);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: #6f6f6f;
+    }
+
+    .fim a { color: #9d9d9d; text-decoration: none; border-bottom: 1px solid #2a2a2a; }
+
+    @media (min-width: 700px) {
+      .recursos { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
 </head>
 <body>
-
-  <div id="screen">
-    <output id="output">0</output>
-    <output id="result"></output>
-
-    <div id="tools">
-      <button class="tool" onclick="openHistory()" aria-label="Histórico">🕐</button>
-      <button class="tool" onclick="more()" aria-label="Mais opções">📏</button>
-      <button class="tool" onclick="scien()" aria-label="Científica">🧪</button>
+  <div class="wrap">
+    <div class="top">
+      <div class="marca">
+        <svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true">
+          <rect width="64" height="64" rx="16" fill="#0d0d0d"/>
+          <rect x="14" y="24" width="36" height="7" rx="3.5" fill="#76da3a"/>
+          <rect x="14" y="36" width="36" height="7" rx="3.5" fill="#76da3a" opacity="0.55"/>
+        </svg>
+        Calc Black
+      </div>
+      <a class="abrir" href="calc.html">Abrir</a>
     </div>
 
-    <button class="tool" id="del" onclick="del()" aria-label="Apagar">🗑</button>
-  </div>
+    <div class="hero">
+      <span class="selo">Sem anúncios, sem cadastro</span>
+      <h1>Calc<br><span>Black</span></h1>
+      <p class="sub">Calculadora escura, rápida e feita para o dedo. Contas com parênteses, histórico e teclado grande, direto no navegador do celular.</p>
 
-  <canvas id="separator"></canvas>
+      <div class="cta">
+        <a class="botao principal" href="calc.html">Abrir calculadora</a>
+        <a class="botao secundario" href="#recursos">Ver o que ela faz</a>
+      </div>
 
-  <div id="keys">
-    <button id="clear" class="symbol" onclick="clearAll()">C</button>
-    <button class="symbol" onclick="paren()">( )</button>
-    <button class="symbol" onclick="percent()">%</button>
-    <button class="symbol" onclick="division()">÷</button>
-    <button class="number" onclick="n(7)">7</button>
-    <button class="number" onclick="n(8)">8</button>
-    <button class="number" onclick="n(9)">9</button>
-    <button class="symbol" onclick="multi()">×</button>
-    <button class="number" onclick="n(4)">4</button>
-    <button class="number" onclick="n(5)">5</button>
-    <button class="number" onclick="n(6)">6</button>
-    <button class="symbol" onclick="sub()">−</button>
-    <button class="number" onclick="n(1)">1</button>
-    <button class="number" onclick="n(2)">2</button>
-    <button class="number" onclick="n(3)">3</button>
-    <button class="symbol" onclick="plus()">+</button>
-    <button class="number" onclick="posNeg()">+/−</button>
-    <button class="number" onclick="n(0)">0</button>
-    <button class="number" onclick="comma()">,</button>
-    <button id="equal" onclick="equal()">=</button>
-  </div>
+      <div class="previa" aria-hidden="true">
+        <div class="visor">
+          <div class="conta">1.2 × (3 + 4)</div>
+          <div class="total"><b>8,4</b></div>
+        </div>
+        <div class="grade">
+          <i class="s">C</i><i class="s">( )</i><i class="s">%</i><i class="s">÷</i>
+          <i>7</i><i>8</i><i>9</i><i class="s">×</i>
+          <i>4</i><i>5</i><i>6</i><i class="s">−</i>
+          <i>1</i><i>2</i><i>3</i><i class="s">+</i>
+          <i>+/−</i><i>0</i><i>,</i><i class="igual">=</i>
+        </div>
+      </div>
+    </div>
 
-  <div id="history" class="hide">
-    <div id="historyList"></div>
-    <div id="historyFoot">
-      <button id="limparHistorico" onclick="histoClear()">Limpar histórico</button>
+    <section id="recursos">
+      <h2>O que tem dentro</h2>
+      <div class="recursos">
+        <div class="recurso">
+          <strong>Teclado grande</strong>
+          <p>Teclas redondas que ocupam a largura da tela. Nada de errar o toque.</p>
+        </div>
+        <div class="recurso">
+          <strong>Cursor no visor</strong>
+          <p>Toque no ponto da conta que quer mudar e continue digitando dali.</p>
+        </div>
+        <div class="recurso">
+          <strong>Parênteses inteligentes</strong>
+          <p>O par que envolve o cursor acende em verde. Você sempre sabe onde está.</p>
+        </div>
+        <div class="recurso">
+          <strong>Histórico local</strong>
+          <p>As últimas contas ficam no aparelho e voltam quando você abrir de novo.</p>
+        </div>
+        <div class="recurso">
+          <strong>Funciona offline</strong>
+          <p>Depois de abrir uma vez, roda sem internet. Nada de tela de espera.</p>
+        </div>
+        <div class="recurso">
+          <strong>Sem anúncios</strong>
+          <p>Nenhuma propaganda, nenhuma conta, nenhum dado saindo do seu celular.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Deixar na tela inicial</h2>
+      <div class="passos">
+        <div class="passo">
+          <span class="num">1</span>
+          <div><p><b>Android, no Chrome:</b> toque nos três pontinhos e escolha <b>Adicionar à tela inicial</b>.</p></div>
+        </div>
+        <div class="passo">
+          <span class="num">2</span>
+          <div><p><b>iPhone, no Safari:</b> toque em <b>Compartilhar</b> e depois em <b>Adicionar à Tela de Início</b>.</p></div>
+        </div>
+        <div class="passo">
+          <span class="num">3</span>
+          <div><p>Pronto: a Calc Black abre em tela cheia, como um app.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="fim">
+      <span>Calc Black</span>
+      <a href="https://github.com/Carnoblox/calculadora">código no GitHub</a>
     </div>
   </div>
-
-  <script src="script.js"></script>
 </body>
 </html>
